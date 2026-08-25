@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { ArrowUpRight, Check, Globe2, Menu, MessageCircle, ShieldCheck, Smartphone, Sparkles, X } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { ArrowUpRight, Check, Code2, Globe2, Layers3, Menu, MessageCircle, ShieldCheck, Smartphone, Sparkles, X, Zap } from 'lucide-react'
 import './App.css'
+import './Premium.css'
 import { siteConfig as config } from './config/site'
 import { submitEnquiry } from './services/supabase'
 
@@ -17,6 +18,7 @@ function EnquiryForm({ onSuccess }) {
   const [status, setStatus] = useState('idle')
   async function submit(event) {
     event.preventDefault()
+    setStatus('loading')
     const form = new FormData(event.currentTarget)
     const enquiry = { full_name: form.get('name'), business_name: form.get('business'), email: form.get('email'), phone: form.get('phone'), city: form.get('city'), service: form.get('service'), description: form.get('description'), lead_source: 'Website' }
     const result = await submitEnquiry(enquiry)
@@ -40,11 +42,26 @@ function App() {
   const [quoteOpen, setQuoteOpen] = useState(false)
   const filters = ['All work', 'Digital presence', 'Commerce', 'Product', 'Education', 'Security', 'Growth']
   const [filter, setFilter] = useState('All work')
+  const visualRef = useRef(null)
   const shownProjects = filter === 'All work' ? projects : projects.filter(([, category]) => category === filter)
+  function moveVisual(event) {
+    if (!visualRef.current) return
+    const rect = visualRef.current.getBoundingClientRect()
+    const x = (event.clientX - rect.left) / rect.width - .5
+    const y = (event.clientY - rect.top) / rect.height - .5
+    visualRef.current.style.setProperty('--rx', `${-y * 9}deg`)
+    visualRef.current.style.setProperty('--ry', `${x * 11}deg`)
+  }
+  function resetVisual() {
+    visualRef.current?.style.setProperty('--rx', '0deg')
+    visualRef.current?.style.setProperty('--ry', '0deg')
+  }
   return <div className="site-shell"><header className="nav"><a className="brand" href="#top"><span className="brand-mark">IS</span><span>IMRAN<br /><b>SOLUTIONS</b></span></a><nav className={menuOpen ? 'nav-links open' : 'nav-links'}>{['About', 'Services', 'Work', 'Pricing', 'Contact'].map((item) => <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{item}</a>)}</nav><button className="nav-cta" onClick={() => setQuoteOpen(true)}>Start a project <ArrowUpRight size={16} /></button><button className="menu-btn" aria-label="Toggle menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button></header><main id="top">
-  <section className="hero section-pad"><div><p className="eyebrow"><span className="eyebrow-dot" /> TECHNOLOGY / SECURITY / GROWTH</p><h1>Build with clarity.<br /><em>Grow with confidence.</em></h1><p className="hero-lede">Smart digital solutions for businesses ready to establish, protect and move forward.</p><button className="button primary" onClick={() => setQuoteOpen(true)}>Start a project <ArrowUpRight size={18} /></button></div><div className="hero-visual"><div className="visual-grid" /><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="visual-core"><ShieldCheck size={46} /><span>SECURE<br />BY DESIGN</span></div><div className="visual-panel panel-left"><small>CAPABILITY</small><b>Digital<br />foundations</b><span>01 / 04</span></div><div className="visual-panel panel-right"><small>LIVE SIGNAL</small><b>Systems<br />ready</b><span className="signal"><i /> Protected</span></div><div className="visual-label label-top">01 — DIGITAL FOUNDATIONS</div><div className="visual-label label-bottom">BENGALURU · HYDERABAD · AP</div></div></section>
+  <section className="hero section-pad"><div className="hero-copy"><p className="eyebrow"><span className="eyebrow-dot" /> TECHNOLOGY / SECURITY / GROWTH</p><h1>Build with clarity.<br /><em>Grow with confidence.</em></h1><p className="hero-lede">Premium websites, secure digital systems and growth solutions—built for ambitious businesses.</p><div className="hero-actions"><button className="button primary" onClick={() => setQuoteOpen(true)}>Start a project <ArrowUpRight size={18} /></button><a className="button ghost" href="#work">Explore our work</a></div><div className="hero-proof"><span><b>4+</b> Core capabilities</span><span><b>100%</b> Custom approach</span><span><b>3</b> Regions served</span></div></div><div className="hero-visual-wrap" ref={visualRef} onMouseMove={moveVisual} onMouseLeave={resetVisual}><div className="hero-visual"><div className="visual-grid" /><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="visual-core"><span className="core-ring"><ShieldCheck size={46} /></span><span>SECURE<br />BY DESIGN</span></div><div className="visual-panel panel-left"><small>CAPABILITY</small><b>Digital<br />foundations</b><span>01 / 04</span></div><div className="visual-panel panel-right"><small>LIVE SIGNAL</small><b>Systems<br />ready</b><span className="signal"><i /> Protected</span></div><div className="visual-panel panel-code"><Code2 size={17}/><small>BUILD STATUS</small><b>Production ready</b></div><div className="visual-label label-top">INTERACTIVE DIGITAL SYSTEM</div><div className="visual-label label-bottom">BENGALURU · HYDERABAD · AP</div></div></div></section>
+  <div className="capability-marquee" aria-label="Capabilities"><div>{['WEB DEVELOPMENT','CYBERSECURITY','MOBILE APPS','DIGITAL MARKETING','BUSINESS SUPPORT','WEB DEVELOPMENT','CYBERSECURITY'].map((item,index)=><span key={`${item}-${index}`}><i />{item}</span>)}</div></div>
   <div className="trust-row section-pad"><span>ONE PARTNER, FOUR CAPABILITIES</span><div><b>Custom solutions</b><b>Security-minded</b><b>Built for growth</b></div></div>
   <section id="about" className="intro section-pad"><div className="section-kicker">/ 01 — THE APPROACH</div><div><h2>Make your next move<br /><em>make more sense.</em></h2><p>Imran Solutions helps businesses establish, grow and secure their digital presence. We bring practical technology, cybersecurity, marketing and registration support together, shaped around your requirements and budget.</p><a className="text-link" href="#contact">Meet your digital partner <ArrowUpRight size={16} /></a></div></section>
+  <section className="value-strip section-pad"><article><Layers3/><span><b>One connected partner</b>Strategy, design, development and support.</span></article><article><ShieldCheck/><span><b>Security built in</b>Best practices considered from day one.</span></article><article><Zap/><span><b>Made to perform</b>Fast, responsive and conversion-focused.</span></article></section>
   <section id="services" className="dark-section section-pad"><div className="section-heading"><div className="section-kicker">/ 02 — WHAT WE DO</div><h2>Everything your business<br /><em>needs next.</em></h2><p>Focused expertise, without the runaround.</p></div><div className="service-grid">{services.map(([number, Icon, title, text, items]) => <article className="service-card" key={number}><div className="card-top"><Icon size={22} /><span>{number}</span></div><h3>{title}</h3><p>{text}</p><ul>{items.map((item) => <li key={item}><Check size={14} />{item}</li>)}</ul></article>)}</div></section>
   <section id="work" className="work section-pad"><div className="section-heading split"><div><div className="section-kicker">/ 03 — SELECTED WORK</div><h2>Ideas into <em>infrastructure.</em></h2></div><p>Sample project directions for work we can shape together.</p></div><div className="filters">{filters.map((item) => <button className={filter === item ? 'active' : ''} key={item} onClick={() => setFilter(item)}>{item}</button>)}</div><div className="project-grid">{shownProjects.map(([title, category, text], index) => <article className={`project project-${index + 1}`} key={title}><span>0{index + 1}</span><div><small>{category}</small><h3>{title}</h3><p>{text}</p></div><ArrowUpRight size={20} /></article>)}</div></section>
   <section id="pricing" className="pricing dark-section section-pad"><div className="section-heading split"><div><div className="section-kicker">/ 04 — STARTING POINTS</div><h2>Clear scope.<br /><em>Honest pricing.</em></h2></div><p>Every business is different. These starting points make the conversation easier.</p></div><div className="price-grid">{pricing.map(([name, price, text, items], index) => <article className={index === 1 ? 'price-card featured' : 'price-card'} key={name}>{index === 1 && <span className="popular">MOST REQUESTED</span>}<h3>{name}</h3><p>{text}</p><strong>{price}</strong><small>starting from</small><ul>{items.map((item) => <li key={item}><Check size={15} />{item}</li>)}</ul><button className="outline-button" onClick={() => setQuoteOpen(true)}>Discuss your scope <ArrowUpRight size={15} /></button></article>)}</div></section>
